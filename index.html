@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perkbox home prototype</title>
-<meta name="claude:search" content="Interactive iOS prototype of the Perkbox employee app with three alternative home pages and a burger navigation drawer. A top-left switcher flips between a Brief-solution home, a recognition-led home for Mia and a deals-led home for Dan, while the rest of the app (Perks, Wellbeing, Celebration, Rewards, Culture Hub, My Wallet, My Perkbox, Notifications) stays the same. Clickable phone mockup, high fidelity, sample data.">
+<meta name="claude:search" content="User flows explaining how the homepage is chosen, plus an interactive iOS prototype of the Perkbox employee app with three alternative home pages and a burger navigation drawer. A top-left switcher flips between a Brief-solution home, a recognition-led home for Mia and a deals-led home for Dan, while the rest of the app (Perks, Wellbeing, Celebration, Rewards, Culture Hub, My Wallet, My Perkbox, Notifications) stays the same. Clickable phone mockup, high fidelity, sample data.">
 <style>
 :root{
   /* Perkbox Native DS · iPhone shell, swappable home screens, burger drawer, bottom tab bar */
@@ -20,10 +20,28 @@
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 html,body{height:100%}
 body{margin:0;background:var(--bg);font-family:var(--font);color:var(--ink);
-  display:flex;flex-direction:column;align-items:center;padding:84px 12px 40px;-webkit-font-smoothing:antialiased;}
+  display:flex;flex-direction:column;align-items:center;padding:136px 12px 40px;-webkit-font-smoothing:antialiased;}
+
+/* Top-level tabs: User Flows (first) and Prototype */
+.tabsbar{position:fixed;top:0;left:0;right:0;height:52px;z-index:60;background:#fff;border-bottom:1px solid var(--border);
+  display:flex;align-items:stretch;justify-content:center;gap:8px;padding:0 12px}
+.tabsbar button{border:0;background:transparent;font-family:var(--font);font-size:15px;font-weight:600;color:var(--grey50);
+  padding:0 18px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;transition:.15s}
+.tabsbar button:hover{color:var(--ink)}
+.tabsbar button[aria-selected="true"]{color:var(--indigo);border-bottom-color:var(--indigo)}
+body[data-view="flows"]{padding:52px 0 0;background:#e5e5e5}
+body[data-view="flows"] .switcher,body[data-view="flows"] .device{display:none}
+body[data-view="proto"] #flows{display:none}
+#flows{align-self:stretch;display:flex;flex-direction:column}
+.flows-tools{position:sticky;top:52px;z-index:40;display:flex;justify-content:flex-end;gap:6px;padding:8px 14px;pointer-events:none}
+.flows-tools .seg{pointer-events:auto;background:#fff;box-shadow:var(--shadow)}
+.flows-scroll{overflow-x:auto;overflow-y:hidden}
+.flows-scroll img{display:block;height:auto}
+.flows-scroll[data-zoom="fit"] img{width:100%;max-width:2380px;margin:0 auto}
+.flows-scroll[data-zoom="full"] img{width:2380px;max-width:none}
 
 /* Switcher */
-.switcher{position:fixed;top:14px;left:14px;z-index:50;background:#fff;border:1px solid var(--border);
+.switcher{position:fixed;top:66px;left:14px;z-index:50;background:#fff;border:1px solid var(--border);
   border-radius:16px;box-shadow:var(--shadow-lg);padding:10px 12px;}
 .switcher .lab{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--grey50);font-weight:700;margin-bottom:7px}
 .seg{display:flex;gap:4px;background:var(--screenbg);border-radius:10px;padding:4px}
@@ -33,7 +51,7 @@ body{margin:0;background:var(--bg);font-family:var(--font);color:var(--ink);
 .switcher .note{font-size:10px;color:var(--grey50);margin-top:7px}
 
 /* Device */
-.device{width:393px;max-width:100%;height:852px;max-height:calc(100vh - 110px);background:#000;border-radius:46px;
+.device{width:393px;max-width:100%;height:852px;max-height:calc(100vh - 162px);background:#000;border-radius:46px;
   padding:5px;box-shadow:var(--shadow-lg);position:relative;flex:0 0 auto}
 .inner{background:var(--screenbg);border-radius:41px;height:100%;overflow:hidden;display:flex;flex-direction:column;position:relative}
 .statusbar{height:52px;flex:0 0 auto;display:flex;align-items:flex-end;justify-content:space-between;
@@ -129,7 +147,22 @@ svg{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 </style>
 </head>
-<body>
+<body data-view="flows">
+<nav class="tabsbar" role="tablist" aria-label="Prototype sections">
+  <button role="tab" id="tab-flows" data-toptab="flows" aria-selected="true">User Flows</button>
+  <button role="tab" id="tab-proto" data-toptab="proto" aria-selected="false">Prototype</button>
+</nav>
+
+<section id="flows" aria-labelledby="tab-flows">
+  <div class="flows-tools"><div class="seg" id="zoomseg">
+    <button data-zoom="fit" aria-pressed="true">Fit width</button>
+    <button data-zoom="full" aria-pressed="false">Actual size</button>
+  </div></div>
+  <div class="flows-scroll" id="flowsScroll" data-zoom="fit">
+    <img src="user-flows.png" width="2380" height="7316" alt="User flows: how the homepage is chosen, and the four transitions Brief to Mia, Brief to Dan, Mia to Dan and Dan to Mia">
+  </div>
+</section>
+
 <div class="switcher">
   <div class="lab">Home page</div>
   <div class="seg" id="seg">
@@ -609,6 +642,26 @@ document.addEventListener('click',e=>{
 });
 document.getElementById('drawer').innerHTML=drawerHTML();
 render();
+</script>
+<script>
+/* Top-level tabs: User Flows (default, first) and Prototype */
+(function(){
+  function setTab(t){
+    document.body.dataset.view=t;
+    document.querySelectorAll('[data-toptab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.toptab===t)));
+    try{history.replaceState(null,'','#'+(t==='flows'?'user-flows':'prototype'))}catch(e){}
+    window.scrollTo(0,0);
+  }
+  document.addEventListener('click',function(e){
+    const tb=e.target.closest('[data-toptab]');if(tb){setTab(tb.dataset.toptab);return;}
+    const z=e.target.closest('#zoomseg [data-zoom]');
+    if(z){document.getElementById('flowsScroll').dataset.zoom=z.dataset.zoom;
+      document.querySelectorAll('#zoomseg [data-zoom]').forEach(b=>b.setAttribute('aria-pressed',String(b===z)));}
+  });
+  function fromHash(){const t=location.hash==='#prototype'?'proto':'flows';if(document.body.dataset.view!==t)setTab(t);}
+  addEventListener('hashchange',fromHash);
+  if(location.hash==='#prototype')setTab('proto');
+})();
 </script>
 </body>
 </html>
